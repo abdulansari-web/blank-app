@@ -1,0 +1,585 @@
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);font-size:14px;color:var(--color-text-primary);background:transparent}
+.app{display:flex;height:100vh;min-height:700px;max-height:900px}
+.sidebar{width:200px;flex-shrink:0;border-right:0.5px solid var(--color-border-tertiary);padding:16px 0;display:flex;flex-direction:column;gap:2px;background:var(--color-background-secondary)}
+.logo{padding:0 16px 16px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:8px}
+.logo h1{font-size:15px;font-weight:500}
+.logo p{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.nav-item{display:flex;align-items:center;gap:8px;padding:8px 16px;border-radius:var(--border-radius-md);margin:0 8px;cursor:pointer;font-size:13px;color:var(--color-text-secondary);transition:all 0.15s}
+.nav-item:hover,.nav-item.active{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nav-item.active{font-weight:500}
+.nav-item i{font-size:16px}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.topbar{padding:12px 20px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between;background:var(--color-background-primary)}
+.topbar h2{font-size:16px;font-weight:500}
+.topbar-actions{display:flex;gap:8px;align-items:center}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;font-size:13px;font-family:var(--font-sans);cursor:pointer;color:var(--color-text-primary);transition:all 0.15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn.primary{background:#1a56db;color:#fff;border-color:#1a56db}
+.btn.primary:hover{background:#1648c0}
+.btn i{font-size:15px}
+.content{flex:1;overflow-y:auto;padding:20px;background:var(--color-background-tertiary)}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.metric-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:14px 16px}
+.metric-label{font-size:12px;color:var(--color-text-secondary);margin-bottom:6px}
+.metric-value{font-size:22px;font-weight:500}
+.metric-sub{font-size:11px;color:var(--color-text-secondary);margin-top:4px}
+.metric-sub.up{color:#059669}.metric-sub.warn{color:#d97706}.metric-sub.danger{color:#dc2626}
+.panel{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);margin-bottom:16px}
+.panel-header{padding:14px 16px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;align-items:center;justify-content:space-between}
+.panel-header h3{font-size:14px;font-weight:500}
+table{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th{text-align:left;padding:10px 12px;font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.04em;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+td{padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--color-background-secondary)}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:500}
+.badge.pending{background:#fef3c7;color:#92400e}
+.badge.dispatched{background:#dbeafe;color:#1e40af}
+.badge.delivered{background:#d1fae5;color:#065f46}
+.badge.cancelled{background:#fee2e2;color:#991b1b}
+.badge.low{background:#fee2e2;color:#991b1b}
+.badge.ok{background:#d1fae5;color:#065f46}
+.row-action{display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);font-size:12px;cursor:pointer;background:transparent;font-family:var(--font-sans);color:var(--color-text-primary);transition:all 0.15s}
+.row-action:hover{background:var(--color-background-secondary)}
+.row-action.blue{border-color:#1a56db;color:#1a56db}
+.row-action.blue:hover{background:#e8f0fe}
+.search-bar{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.search-bar input,.search-bar select{padding:6px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);font-size:13px;font-family:var(--font-sans);color:var(--color-text-primary)}
+.search-bar input{flex:1}
+.status-dot{width:6px;height:6px;border-radius:50%;display:inline-block;margin-right:4px}
+.dot-pending{background:#d97706}.dot-dispatched{background:#2563eb}.dot-delivered{background:#059669}.dot-cancelled{background:#dc2626}
+.inv-bar-bg{background:var(--color-border-tertiary);border-radius:4px;height:6px;width:80px;display:inline-block;vertical-align:middle}
+.inv-bar{height:6px;border-radius:4px}
+.modal-wrap{min-height:600px;background:rgba(0,0,0,0.45);display:flex;align-items:flex-start;justify-content:center;padding-top:24px}
+.modal{background:var(--color-background-primary);border-radius:var(--border-radius-lg);border:0.5px solid var(--color-border-tertiary);width:520px;max-width:98%}
+.modal-header{padding:14px 20px;border-bottom:0.5px solid var(--color-border-tertiary);display:flex;justify-content:space-between;align-items:center}
+.modal-header h3{font-size:15px;font-weight:500}
+.modal-body{padding:20px;display:flex;flex-direction:column;gap:14px}
+.modal-footer{padding:14px 20px;border-top:0.5px solid var(--color-border-tertiary);display:flex;justify-content:flex-end;gap:8px}
+.form-group{display:flex;flex-direction:column;gap:6px}
+.form-group label{font-size:12px;font-weight:500;color:var(--color-text-secondary)}
+.form-group input,.form-group select{padding:8px 10px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary);font-size:13px;font-family:var(--font-sans);color:var(--color-text-primary)}
+.form-group input:focus,.form-group select:focus{outline:none;border-color:#1a56db}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.section-divider{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:0.05em;padding-bottom:8px;border-bottom:0.5px solid var(--color-border-tertiary);margin-top:4px}
+.info-banner{background:var(--color-background-info);border:0.5px solid var(--color-border-info);border-radius:var(--border-radius-md);padding:10px 14px;font-size:12px;color:var(--color-text-info);display:flex;gap:8px;align-items:flex-start}
+.info-banner i{font-size:15px;flex-shrink:0;margin-top:1px}
+.detail-chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-secondary);background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:2px 7px}
+.detail-chip i{font-size:12px}
+.tmpl-banner{display:flex;align-items:center;justify-content:space-between;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 14px}
+.tmpl-banner p{font-size:12px;color:var(--color-text-secondary)}
+.tmpl-banner strong{color:var(--color-text-primary)}
+.pill{font-size:11px;padding:2px 8px;border-radius:20px;background:var(--color-background-secondary);border:0.5px solid var(--color-border-tertiary);color:var(--color-text-secondary);font-family:var(--font-mono)}
+.pill-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.drop-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-lg);padding:28px 20px;text-align:center;cursor:pointer;transition:all 0.15s;background:var(--color-background-secondary)}
+.drop-zone.drag-over{border-color:#1a56db;background:var(--color-background-info)}
+.drop-zone i{font-size:28px;color:var(--color-text-secondary);display:block;margin-bottom:8px}
+.drop-zone p{font-size:13px;color:var(--color-text-secondary);margin-bottom:4px}
+.drop-zone small{font-size:11px;color:var(--color-text-tertiary)}
+.preview-table-wrap{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:auto;max-height:180px}
+.preview-table-wrap table{table-layout:auto}
+.preview-table-wrap th,.preview-table-wrap td{padding:7px 12px;white-space:nowrap}
+.result-row{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:var(--border-radius-md);font-size:13px}
+.result-row.success{background:var(--color-background-success);color:var(--color-text-success)}
+.result-row.error{background:var(--color-background-danger);color:var(--color-text-danger)}
+</style>
+
+<div class="app" id="app">
+<div class="sidebar">
+  <div class="logo"><h1>Mosaic Wellness Pvt Ltd</h1><p>Inventory Dispatch System</p></div>
+  <div class="nav-item active" onclick="setPage('dispatch')" id="nav-dispatch"><i class="ti ti-truck-delivery" aria-hidden="true"></i> Dispatch</div>
+  <div class="nav-item" onclick="setPage('inventory')" id="nav-inventory"><i class="ti ti-package" aria-hidden="true"></i> Inventory</div>
+  <div class="nav-item" onclick="setPage('orders')" id="nav-orders"><i class="ti ti-file-invoice" aria-hidden="true"></i> Orders</div>
+  <div class="nav-item" onclick="setPage('clients')" id="nav-clients"><i class="ti ti-building" aria-hidden="true"></i> Clients</div>
+</div>
+<div class="main">
+  <div class="topbar">
+    <h2 id="page-title">Dispatch Center</h2>
+    <div class="topbar-actions">
+      <span style="font-size:12px;color:var(--color-text-secondary)">Warehouse: <strong>MotherHub Bhiwandi</strong></span>
+      <button class="btn" onclick="openBulkModal()"><i class="ti ti-upload"></i> Bulk Upload</button>
+      <button class="btn primary" id="main-action-btn" onclick="openDispatchModal()"><i class="ti ti-plus"></i> New Dispatch</button>
+    </div>
+  </div>
+  <div class="content" id="content-area"></div>
+</div>
+<div id="modal-area"></div>
+</div>
+
+<script>
+const STATE={
+  page:'dispatch',searchQuery:'',statusFilter:'all',
+  dispatches:[
+    {id:'DSP-001',client:'Tata Chemicals',items:'Industrial Solvent 200L x4',qty:4,value:142000,status:'delivered',date:'2025-06-18',carrier:'BlueDart Cargo',eta:'Delivered',lr:'LR-BDC-88421',transport:'BlueDart Cargo',dispatchPerson:'Ravi Kulkarni'},
+    {id:'DSP-002',client:'Reliance Retail',items:'Packaging Film 500m x10',qty:10,value:87500,status:'dispatched',date:'2025-06-20',carrier:'DTDC Express',eta:'Jun 23',lr:'LR-DTDC-55032',transport:'DTDC Express',dispatchPerson:'Meena Patil'},
+    {id:'DSP-003',client:'Mahindra Logistics',items:'Engine Oil 5L x200',qty:200,value:310000,status:'pending',date:'2025-06-21',carrier:'—',eta:'—',lr:'',transport:'',dispatchPerson:''},
+    {id:'DSP-004',client:'Godrej Industries',items:'Chemical Drums 50L x12',qty:12,value:96000,status:'pending',date:'2025-06-21',carrier:'—',eta:'—',lr:'',transport:'',dispatchPerson:''},
+    {id:'DSP-005',client:'HUL Distributors',items:'Cleaning Agent 1L x500',qty:500,value:225000,status:'dispatched',date:'2025-06-19',carrier:'Shadowfax',eta:'Jun 22',lr:'LR-SFX-11298',transport:'Shadowfax Logistics',dispatchPerson:'Arjun Desai'},
+    {id:'DSP-006',client:'JSW Steel',items:'Lubricant 20L x30',qty:30,value:189000,status:'cancelled',date:'2025-06-17',carrier:'—',eta:'—',lr:'',transport:'',dispatchPerson:''},
+  ],
+  inventory:[
+    {sku:'SKU-1001',name:'Industrial Solvent 200L',category:'Chemicals',stock:18,min:20,unit:'Drums',rate:35500,location:'A-01'},
+    {sku:'SKU-1002',name:'Packaging Film 500m',category:'Packaging',stock:45,min:10,unit:'Rolls',rate:8750,location:'B-03'},
+    {sku:'SKU-1003',name:'Engine Oil 5L',category:'Lubricants',stock:320,min:100,unit:'Cans',rate:1550,location:'C-07'},
+    {sku:'SKU-1004',name:'Chemical Drum 50L',category:'Chemicals',stock:5,min:15,unit:'Drums',rate:8000,location:'A-04'},
+    {sku:'SKU-1005',name:'Cleaning Agent 1L',category:'Cleaning',stock:1200,min:200,unit:'Bottles',rate:450,location:'D-02'},
+    {sku:'SKU-1006',name:'Lubricant 20L',category:'Lubricants',stock:72,min:30,unit:'Cans',rate:6300,location:'C-09'},
+  ],
+  orders:[
+    {id:'ORD-2201',client:'Tata Chemicals',value:142000,items:1,status:'fulfilled',date:'2025-06-17',dsp:'DSP-001'},
+    {id:'ORD-2202',client:'Reliance Retail',value:87500,items:1,status:'processing',date:'2025-06-19',dsp:'DSP-002'},
+    {id:'ORD-2203',client:'Mahindra Logistics',value:310000,items:1,status:'pending',date:'2025-06-21',dsp:'DSP-003'},
+    {id:'ORD-2204',client:'Godrej Industries',value:96000,items:1,status:'pending',date:'2025-06-21',dsp:'DSP-004'},
+    {id:'ORD-2205',client:'HUL Distributors',value:225000,items:2,status:'processing',date:'2025-06-18',dsp:'DSP-005'},
+  ],
+  clients:[
+    {id:'CLT-01',name:'Tata Chemicals',contact:'Ramesh Gupta',email:'rgupta@tatachemicals.com',city:'Mumbai',orders:14,value:1840000,status:'active'},
+    {id:'CLT-02',name:'Reliance Retail',contact:'Priya Sharma',email:'priya.s@reliance.com',city:'Navi Mumbai',orders:22,value:2650000,status:'active'},
+    {id:'CLT-03',name:'Mahindra Logistics',contact:'Anil Patel',email:'a.patel@mahindra.com',city:'Pune',orders:9,value:1120000,status:'active'},
+    {id:'CLT-04',name:'Godrej Industries',contact:'Sunita Joshi',email:'s.joshi@godrej.com',city:'Mumbai',orders:17,value:980000,status:'active'},
+    {id:'CLT-05',name:'HUL Distributors',contact:'Vikram Singh',email:'v.singh@hul.com',city:'Thane',orders:31,value:4200000,status:'active'},
+    {id:'CLT-06',name:'JSW Steel',contact:'Deepak Rathi',email:'d.rathi@jsw.com',city:'Raigad',orders:5,value:620000,status:'inactive'},
+  ],
+  staff:['Ravi Kulkarni','Meena Patil','Arjun Desai','Sunita More','Kiran Joshi','Pradeep Nair']
+};
+
+function fmt(n){return'₹'+n.toLocaleString('en-IN')}
+function closeModal(){document.getElementById('modal-area').innerHTML='';}
+
+function setPage(p){
+  STATE.page=p;STATE.searchQuery='';STATE.statusFilter='all';
+  document.querySelectorAll('.nav-item').forEach(e=>e.classList.remove('active'));
+  document.getElementById('nav-'+p).classList.add('active');
+  const titles={dispatch:'Dispatch Center',inventory:'Inventory',orders:'Orders',clients:'Clients'};
+  document.getElementById('page-title').textContent=titles[p];
+  const ab=document.getElementById('main-action-btn');
+  if(p==='dispatch'){ab.innerHTML='<i class="ti ti-plus"></i> New Dispatch';ab.onclick=openDispatchModal;}
+  else{ab.innerHTML='<i class="ti ti-plus"></i> New';ab.onclick=()=>{};}
+  render();
+}
+
+function render(){
+  const el=document.getElementById('content-area');
+  if(STATE.page==='dispatch') el.innerHTML=renderDispatch();
+  else if(STATE.page==='inventory') el.innerHTML=renderInventory();
+  else if(STATE.page==='orders') el.innerHTML=renderOrders();
+  else el.innerHTML=renderClients();
+}
+
+function renderDispatch(){
+  const total=STATE.dispatches.length;
+  const pending=STATE.dispatches.filter(d=>d.status==='pending').length;
+  const dispatched=STATE.dispatches.filter(d=>d.status==='dispatched').length;
+  const totalVal=STATE.dispatches.filter(d=>d.status!=='cancelled').reduce((s,d)=>s+d.value,0);
+  let filtered=STATE.dispatches;
+  if(STATE.statusFilter!=='all') filtered=filtered.filter(d=>d.status===STATE.statusFilter);
+  if(STATE.searchQuery) filtered=filtered.filter(d=>
+    d.client.toLowerCase().includes(STATE.searchQuery.toLowerCase())||
+    d.id.toLowerCase().includes(STATE.searchQuery.toLowerCase())||
+    (d.lr&&d.lr.toLowerCase().includes(STATE.searchQuery.toLowerCase()))
+  );
+
+  const rows=filtered.map(d=>`<tr>
+    <td style="width:86px;font-weight:500">${d.id}</td>
+    <td style="width:140px">${d.client}</td>
+    <td style="width:150px;color:var(--color-text-secondary)">${d.items}</td>
+    <td style="width:88px">${d.date}</td>
+    <td style="width:120px">
+      ${d.lr
+        ? `<div style="font-weight:500;font-size:12px">${d.transport}</div><div style="font-size:11px;color:var(--color-text-secondary)">${d.lr}</div>`
+        : `<span style="color:var(--color-text-tertiary);font-size:12px">—</span>`}
+    </td>
+    <td style="width:110px">
+      ${d.dispatchPerson
+        ? `<div style="font-size:12px">${d.dispatchPerson}</div>`
+        : `<span style="color:var(--color-text-tertiary);font-size:12px">—</span>`}
+    </td>
+    <td style="width:90px">${d.eta}</td>
+    <td style="width:96px"><span class="badge ${d.status}"><span class="status-dot dot-${d.status}"></span>${d.status.charAt(0).toUpperCase()+d.status.slice(1)}</span></td>
+    <td style="width:80px">
+      ${d.status==='pending'?`<button class="row-action blue" onclick="openDispatchNowModal('${d.id}')"><i class="ti ti-truck"></i> Dispatch</button>`:''}
+      ${d.status==='dispatched'?`<button class="row-action" onclick="markDelivered('${d.id}')"><i class="ti ti-check"></i> Done</button>`:''}
+    </td>
+  </tr>`).join('');
+
+  return`<div class="metrics">
+    <div class="metric-card"><div class="metric-label">Total dispatches</div><div class="metric-value">${total}</div><div class="metric-sub">This month</div></div>
+    <div class="metric-card"><div class="metric-label">Pending</div><div class="metric-value">${pending}</div><div class="metric-sub warn">Awaiting dispatch</div></div>
+    <div class="metric-card"><div class="metric-label">In transit</div><div class="metric-value">${dispatched}</div><div class="metric-sub" style="color:#2563eb">On the way</div></div>
+    <div class="metric-card"><div class="metric-label">Dispatch value</div><div class="metric-value" style="font-size:17px">${fmt(totalVal)}</div><div class="metric-sub up">Active orders</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h3>All dispatches</h3></div>
+    <div class="search-bar">
+      <i class="ti ti-search" style="color:var(--color-text-secondary);font-size:15px" aria-hidden="true"></i>
+      <input type="text" placeholder="Search client, ID or LR number…" oninput="STATE.searchQuery=this.value;render()" value="${STATE.searchQuery}">
+      <select onchange="STATE.statusFilter=this.value;render()">
+        <option value="all">All status</option>
+        <option value="pending">Pending</option>
+        <option value="dispatched">Dispatched</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div style="overflow-x:auto">
+      <table><thead><tr>
+        <th>ID</th><th>Client</th><th>Items</th><th>Date</th>
+        <th>Transport / LR</th><th>Dispatch by</th><th>ETA</th><th>Status</th><th>Action</th>
+      </tr></thead>
+      <tbody>${rows||'<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--color-text-secondary)">No dispatches found</td></tr>'}</tbody></table>
+    </div>
+  </div>`;
+}
+
+function openDispatchNowModal(id){
+  const d=STATE.dispatches.find(x=>x.id===id);
+  if(!d) return;
+  const staffOpts=STATE.staff.map(s=>`<option value="${s}">${s}</option>`).join('');
+  document.getElementById('modal-area').innerHTML=`
+  <div class="modal-wrap" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Dispatch — ${d.id}</h3>
+        <button class="btn" onclick="closeModal()"><i class="ti ti-x"></i></button>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner">
+          <i class="ti ti-info-circle" aria-hidden="true"></i>
+          <div>
+            <div style="font-weight:500;margin-bottom:2px">${d.client}</div>
+            <div>${d.items} &nbsp;·&nbsp; ${fmt(d.value)} &nbsp;·&nbsp; Created ${d.date}</div>
+          </div>
+        </div>
+
+        <div class="section-divider">Transport details</div>
+
+        <div class="form-group">
+          <label>LR Number <span style="color:#dc2626">*</span></label>
+          <input type="text" id="dn-lr" placeholder="e.g. LR-BDC-88421" value="${d.lr||''}">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Transport name <span style="color:#dc2626">*</span></label>
+            <input type="text" id="dn-transport" placeholder="e.g. BlueDart Cargo" value="${d.transport||''}">
+          </div>
+          <div class="form-group">
+            <label>ETA</label>
+            <input type="text" id="dn-eta" placeholder="e.g. Jun 25" value="${d.eta!=='—'?d.eta:''}">
+          </div>
+        </div>
+
+        <div class="section-divider">Dispatch person</div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Dispatched by <span style="color:#dc2626">*</span></label>
+            <select id="dn-person">
+              <option value="">Select person…</option>
+              ${staffOpts}
+              <option value="__other__">Other (type below)</option>
+            </select>
+          </div>
+          <div class="form-group" id="dn-other-wrap" style="display:none">
+            <label>Name</label>
+            <input type="text" id="dn-other-name" placeholder="Full name">
+          </div>
+        </div>
+
+        <div class="section-divider">Remarks</div>
+        <div class="form-group">
+          <label>Remarks <span style="color:var(--color-text-tertiary);font-weight:400">(optional)</span></label>
+          <input type="text" id="dn-remarks" placeholder="Any notes for this dispatch…">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn primary" onclick="confirmDispatch('${d.id}')"><i class="ti ti-truck"></i> Confirm dispatch</button>
+      </div>
+    </div>
+  </div>`;
+
+  document.getElementById('dn-person').addEventListener('change',function(){
+    document.getElementById('dn-other-wrap').style.display=this.value==='__other__'?'block':'none';
+  });
+}
+
+function confirmDispatch(id){
+  const d=STATE.dispatches.find(x=>x.id===id);
+  if(!d) return;
+  const lr=document.getElementById('dn-lr').value.trim();
+  const transport=document.getElementById('dn-transport').value.trim();
+  const eta=document.getElementById('dn-eta').value.trim()||'TBD';
+  const personSel=document.getElementById('dn-person').value;
+  const personOther=document.getElementById('dn-other-name')?document.getElementById('dn-other-name').value.trim():'';
+  const person=personSel==='__other__'?personOther:personSel;
+
+  if(!lr){alert('LR Number is required.');return;}
+  if(!transport){alert('Transport name is required.');return;}
+  if(!person){alert('Please select or enter a dispatch person.');return;}
+
+  d.status='dispatched';
+  d.lr=lr;
+  d.transport=transport;
+  d.carrier=transport;
+  d.eta=eta;
+  d.dispatchPerson=person;
+
+  closeModal();
+
+  document.getElementById('modal-area').innerHTML=`
+  <div class="modal-wrap">
+    <div class="modal" style="width:420px">
+      <div class="modal-header"><h3>Dispatched successfully</h3><button class="btn" onclick="closeModal();render()"><i class="ti ti-x"></i></button></div>
+      <div class="modal-body">
+        <div class="result-row success" style="font-size:13px;padding:14px 16px;align-items:flex-start">
+          <i class="ti ti-circle-check" style="font-size:22px;flex-shrink:0;margin-top:1px"></i>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="font-weight:500">${d.id} marked as dispatched</div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap">
+              <span class="detail-chip"><i class="ti ti-receipt" aria-hidden="true"></i>${d.lr}</span>
+              <span class="detail-chip"><i class="ti ti-truck" aria-hidden="true"></i>${d.transport}</span>
+              <span class="detail-chip"><i class="ti ti-user" aria-hidden="true"></i>${d.dispatchPerson}</span>
+              <span class="detail-chip"><i class="ti ti-clock" aria-hidden="true"></i>ETA ${d.eta}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn primary" onclick="closeModal();render()"><i class="ti ti-table"></i> Back to dispatch</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function markDelivered(id){
+  const d=STATE.dispatches.find(x=>x.id===id);
+  if(!d) return;
+  d.status='delivered';d.eta='Delivered';render();
+}
+
+function openDispatchModal(){
+  const clients=STATE.clients.filter(c=>c.status==='active').map(c=>`<option value="${c.name}">${c.name}</option>`).join('');
+  const skus=STATE.inventory.map(i=>`<option value="${i.sku} - ${i.name}">${i.sku} - ${i.name} (${i.stock} ${i.unit})</option>`).join('');
+  document.getElementById('modal-area').innerHTML=`
+  <div class="modal-wrap" onclick="if(event.target===this)closeModal()">
+    <div class="modal">
+      <div class="modal-header"><h3>New dispatch</h3><button class="btn" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+      <div class="modal-body">
+        <div class="form-group"><label>Client</label><select id="m-client"><option value="">Select client…</option>${clients}</select></div>
+        <div class="form-group"><label>Item / SKU</label><select id="m-sku"><option value="">Select item…</option>${skus}</select></div>
+        <div class="form-row">
+          <div class="form-group"><label>Quantity</label><input type="number" id="m-qty" placeholder="0" min="1"></div>
+          <div class="form-group"><label>Order value (₹)</label><input type="number" id="m-value" placeholder="0"></div>
+        </div>
+        <div class="form-group"><label>Dispatch date</label><input type="date" id="m-date" value="2025-06-22"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn primary" onclick="saveDispatch()"><i class="ti ti-plus"></i> Create dispatch</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function saveDispatch(){
+  const client=document.getElementById('m-client').value;
+  const sku=document.getElementById('m-sku').value;
+  const qty=parseInt(document.getElementById('m-qty').value)||0;
+  const value=parseInt(document.getElementById('m-value').value)||0;
+  const date=document.getElementById('m-date').value;
+  if(!client||!sku||!qty){alert('Please fill in required fields.');return;}
+  const id='DSP-'+(STATE.dispatches.length+7).toString().padStart(3,'0');
+  STATE.dispatches.unshift({id,client,items:sku+' x'+qty,qty,value,status:'pending',date,carrier:'—',eta:'—',lr:'',transport:'',dispatchPerson:''});
+  closeModal();render();
+}
+
+let parsedRows=[];
+const TEMPLATE_ROWS=[
+  ['client','sku','item_name','quantity','value','date','carrier'],
+  ['Tata Chemicals','SKU-1001','Industrial Solvent 200L','4','142000','2025-06-22','BlueDart'],
+  ['Reliance Retail','SKU-1002','Packaging Film 500m','10','87500','2025-06-22','DTDC Express'],
+];
+
+function downloadTemplate(){
+  const csv=TEMPLATE_ROWS.map(r=>r.join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download='dispatch_bulk_template.csv';a.click();URL.revokeObjectURL(url);
+}
+
+function openBulkModal(){
+  parsedRows=[];
+  document.getElementById('modal-area').innerHTML=`
+  <div class="modal-wrap" onclick="if(event.target===this)closeModal()">
+    <div class="modal" style="width:580px">
+      <div class="modal-header"><h3>Bulk upload dispatches</h3><button class="btn" onclick="closeModal()"><i class="ti ti-x"></i></button></div>
+      <div class="modal-body" id="bulk-body">
+        <div class="tmpl-banner">
+          <div><strong style="font-size:13px">Download the CSV template</strong>
+            <div class="pill-row"><span class="pill">client</span><span class="pill">sku</span><span class="pill">item_name</span><span class="pill">quantity</span><span class="pill">value</span><span class="pill">date</span><span class="pill">carrier</span></div>
+          </div>
+          <button class="btn" onclick="downloadTemplate()"><i class="ti ti-download"></i> Template</button>
+        </div>
+        <div class="drop-zone" id="drop-zone" onclick="document.getElementById('csv-file-input').click()" ondragover="event.preventDefault();this.classList.add('drag-over')" ondragleave="this.classList.remove('drag-over')" ondrop="handleDrop(event)">
+          <i class="ti ti-file-upload" aria-hidden="true"></i>
+          <p>Drop your CSV here, or click to browse</p>
+          <small>Accepts .csv · max 500 rows</small>
+        </div>
+        <input type="file" id="csv-file-input" accept=".csv" style="display:none" onchange="handleFileSelect(this)">
+        <div id="bulk-preview"></div>
+        <div id="bulk-results"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal()">Cancel</button>
+        <button class="btn primary" id="bulk-import-btn" onclick="importBulk()" style="display:none"><i class="ti ti-check"></i> Import dispatches</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function handleDrop(e){
+  e.preventDefault();
+  document.getElementById('drop-zone').classList.remove('drag-over');
+  const file=e.dataTransfer.files[0];
+  if(file&&file.name.endsWith('.csv')) processCSV(file);
+  else alert('Please upload a .csv file.');
+}
+function handleFileSelect(input){const file=input.files[0];if(file) processCSV(file);}
+
+function processCSV(file){
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const lines=e.target.result.trim().split('\n').map(l=>l.trim()).filter(Boolean);
+    if(lines.length<2){showBulkError('CSV must have a header and at least one data row.');return;}
+    const header=lines[0].split(',').map(h=>h.trim().toLowerCase());
+    const required=['client','item_name','quantity','value'];
+    const missing=required.filter(r=>!header.includes(r));
+    if(missing.length){showBulkError('Missing columns: '+missing.join(', '));return;}
+    const rows=[];const errors=[];
+    for(let i=1;i<Math.min(lines.length,501);i++){
+      const cells=lines[i].split(',').map(c=>c.trim());
+      const row={};header.forEach((h,idx)=>row[h]=cells[idx]||'');
+      const qty=parseInt(row.quantity);const val=parseInt(row.value);
+      if(!row.client) errors.push(`Row ${i}: client required`);
+      else if(!row.item_name) errors.push(`Row ${i}: item_name required`);
+      else if(isNaN(qty)||qty<=0) errors.push(`Row ${i}: quantity must be a positive number`);
+      else if(isNaN(val)||val<0) errors.push(`Row ${i}: value must be a number`);
+      else rows.push({client:row.client,sku:row.sku||'',items:row.item_name+' x'+qty,qty,value:val,date:row.date||'2025-06-22',carrier:row.carrier||'—',status:'pending',eta:'—',lr:'',transport:'',dispatchPerson:''});
+    }
+    parsedRows=rows;renderBulkPreview(rows,errors);
+  };
+  reader.readAsText(file);
+}
+
+function renderBulkPreview(rows,errors){
+  const pe=document.getElementById('bulk-preview');
+  const re=document.getElementById('bulk-results');
+  const ib=document.getElementById('bulk-import-btn');
+  re.innerHTML='';
+  if(errors.length) re.innerHTML=errors.slice(0,3).map(e=>`<div class="result-row error"><i class="ti ti-alert-circle"></i>${e}</div>`).join('')+(errors.length>3?`<div style="font-size:12px;color:var(--color-text-secondary);padding:4px 10px">…and ${errors.length-3} more</div>`:'');
+  if(!rows.length){pe.innerHTML='';ib.style.display='none';return;}
+  pe.innerHTML=`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px"><span style="font-size:13px;font-weight:500"><i class="ti ti-circle-check" style="color:#059669;margin-right:4px"></i>${rows.length} dispatch${rows.length>1?'es':''} ready</span>${rows.length>5?`<span style="font-size:12px;color:var(--color-text-secondary)">Showing 5 of ${rows.length}</span>`:''}</div>
+  <div class="preview-table-wrap"><table style="table-layout:auto"><thead><tr><th>Client</th><th>Items</th><th style="text-align:right">Value</th><th>Date</th></tr></thead><tbody>${rows.slice(0,5).map(r=>`<tr><td>${r.client}</td><td>${r.items}</td><td style="text-align:right">${fmt(r.value)}</td><td>${r.date}</td></tr>`).join('')}</tbody></table></div>`;
+  ib.style.display='inline-flex';
+  ib.innerHTML=`<i class="ti ti-check"></i> Import ${rows.length} dispatch${rows.length>1?'es':''}`;
+  ib.onclick=importBulk;
+}
+
+function showBulkError(msg){
+  const re=document.getElementById('bulk-results');if(re) re.innerHTML=`<div class="result-row error"><i class="ti ti-alert-circle"></i>${msg}</div>`;
+  const ib=document.getElementById('bulk-import-btn');if(ib) ib.style.display='none';
+  const pe=document.getElementById('bulk-preview');if(pe) pe.innerHTML='';
+}
+
+function importBulk(){
+  if(!parsedRows.length) return;
+  const next=STATE.dispatches.length+7;
+  STATE.dispatches.unshift(...parsedRows.map((r,i)=>({...r,id:'DSP-'+(next+i).toString().padStart(3,'0')})));
+  const count=parsedRows.length;
+  document.getElementById('modal-area').innerHTML=`
+  <div class="modal-wrap">
+    <div class="modal" style="width:400px">
+      <div class="modal-header"><h3>Import complete</h3><button class="btn" onclick="closeModal();render()"><i class="ti ti-x"></i></button></div>
+      <div class="modal-body"><div class="result-row success" style="font-size:13px;padding:14px 16px"><i class="ti ti-circle-check" style="font-size:22px"></i><div><div style="font-weight:500">${count} dispatch${count>1?'es':''} imported</div><div style="font-size:12px;margin-top:2px">Click "Dispatch" on each to add LR &amp; transport details</div></div></div></div>
+      <div class="modal-footer"><button class="btn primary" onclick="closeModal();render()"><i class="ti ti-table"></i> View dispatches</button></div>
+    </div>
+  </div>`;
+}
+
+function renderInventory(){
+  let filtered=STATE.inventory;
+  if(STATE.searchQuery) filtered=filtered.filter(i=>i.name.toLowerCase().includes(STATE.searchQuery.toLowerCase())||i.sku.toLowerCase().includes(STATE.searchQuery.toLowerCase()));
+  const low=STATE.inventory.filter(i=>i.stock<i.min).length;
+  const totalValue=STATE.inventory.reduce((s,i)=>s+i.stock*i.rate,0);
+  const rows=filtered.map(i=>{
+    const pct=Math.min(100,Math.round(i.stock/Math.max(i.min*2,i.stock)*100));
+    const color=i.stock<i.min?'#dc2626':i.stock<i.min*1.5?'#d97706':'#059669';
+    return`<tr><td style="font-weight:500;width:90px">${i.sku}</td><td>${i.name}</td><td style="color:var(--color-text-secondary);width:100px">${i.category}</td><td style="width:70px">${i.location}</td>
+    <td style="width:160px"><div style="display:flex;align-items:center;gap:8px"><span style="font-weight:500;color:${color}">${i.stock}</span><span style="color:var(--color-text-secondary);font-size:11px">${i.unit}</span><div class="inv-bar-bg"><div class="inv-bar" style="width:${pct}%;background:${color}"></div></div></div></td>
+    <td style="text-align:right;width:90px">${fmt(i.rate)}</td>
+    <td style="width:90px"><span class="badge ${i.stock<i.min?'low':'ok'}">${i.stock<i.min?'Low stock':'In stock'}</span></td></tr>`;
+  }).join('');
+  return`<div class="metrics">
+    <div class="metric-card"><div class="metric-label">Total SKUs</div><div class="metric-value">${STATE.inventory.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Low stock alerts</div><div class="metric-value" style="color:${low?'#dc2626':'inherit'}">${low}</div><div class="metric-sub ${low?'danger':'up'}">${low?'Reorder needed':'All good'}</div></div>
+    <div class="metric-card"><div class="metric-label">Inventory value</div><div class="metric-value" style="font-size:17px">${fmt(totalValue)}</div></div>
+    <div class="metric-card"><div class="metric-label">Warehouse</div><div class="metric-value" style="font-size:15px">Mumbai</div><div class="metric-sub">Central</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h3>Stock levels</h3></div>
+    <div class="search-bar"><i class="ti ti-search" style="color:var(--color-text-secondary);font-size:15px" aria-hidden="true"></i><input type="text" placeholder="Search SKU or item…" oninput="STATE.searchQuery=this.value;render()" value="${STATE.searchQuery}"></div>
+    <table><thead><tr><th>SKU</th><th>Item</th><th>Category</th><th>Location</th><th>Stock</th><th style="text-align:right">Unit rate</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+function renderOrders(){
+  let filtered=STATE.orders;
+  if(STATE.statusFilter!=='all') filtered=filtered.filter(o=>o.status===STATE.statusFilter);
+  if(STATE.searchQuery) filtered=filtered.filter(o=>o.client.toLowerCase().includes(STATE.searchQuery.toLowerCase())||o.id.toLowerCase().includes(STATE.searchQuery.toLowerCase()));
+  const totalRev=STATE.orders.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.value,0);
+  const rows=filtered.map(o=>`<tr><td style="font-weight:500">${o.id}</td><td>${o.client}</td><td>${o.date}</td>
+    <td style="text-align:right">${fmt(o.value)}</td>
+    <td><span class="badge ${o.status==='fulfilled'?'delivered':o.status==='processing'?'dispatched':'pending'}">${o.status.charAt(0).toUpperCase()+o.status.slice(1)}</span></td>
+    <td style="color:var(--color-text-secondary)">${o.dsp}</td></tr>`).join('');
+  return`<div class="metrics">
+    <div class="metric-card"><div class="metric-label">Total orders</div><div class="metric-value">${STATE.orders.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Pending</div><div class="metric-value">${STATE.orders.filter(o=>o.status==='pending').length}</div><div class="metric-sub warn">Needs action</div></div>
+    <div class="metric-card"><div class="metric-label">Processing</div><div class="metric-value">${STATE.orders.filter(o=>o.status==='processing').length}</div></div>
+    <div class="metric-card"><div class="metric-label">Revenue</div><div class="metric-value" style="font-size:17px">${fmt(totalRev)}</div><div class="metric-sub up">Active + fulfilled</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h3>Order list</h3></div>
+    <div class="search-bar"><i class="ti ti-search" style="color:var(--color-text-secondary);font-size:15px" aria-hidden="true"></i><input type="text" placeholder="Search order or client…" oninput="STATE.searchQuery=this.value;render()" value="${STATE.searchQuery}">
+    <select onchange="STATE.statusFilter=this.value;render()"><option value="all">All</option><option value="pending">Pending</option><option value="processing">Processing</option><option value="fulfilled">Fulfilled</option></select></div>
+    <table><thead><tr><th>Order ID</th><th>Client</th><th>Date</th><th style="text-align:right">Value</th><th>Status</th><th>Dispatch</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+function renderClients(){
+  let filtered=STATE.clients;
+  if(STATE.searchQuery) filtered=filtered.filter(c=>c.name.toLowerCase().includes(STATE.searchQuery.toLowerCase())||c.city.toLowerCase().includes(STATE.searchQuery.toLowerCase()));
+  const rows=filtered.map(c=>`<tr>
+    <td><div style="font-weight:500">${c.name}</div><div style="font-size:11px;color:var(--color-text-secondary)">${c.id}</div></td>
+    <td>${c.contact}</td><td style="color:var(--color-text-secondary)">${c.city}</td>
+    <td style="text-align:center">${c.orders}</td>
+    <td style="text-align:right;font-weight:500">${fmt(c.value)}</td>
+    <td><span class="badge ${c.status==='active'?'ok':'cancelled'}">${c.status.charAt(0).toUpperCase()+c.status.slice(1)}</span></td>
+  </tr>`).join('');
+  const totalValue=STATE.clients.reduce((s,c)=>s+c.value,0);
+  return`<div class="metrics">
+    <div class="metric-card"><div class="metric-label">Total clients</div><div class="metric-value">${STATE.clients.length}</div></div>
+    <div class="metric-card"><div class="metric-label">Active</div><div class="metric-value">${STATE.clients.filter(c=>c.status==='active').length}</div><div class="metric-sub up">Active accounts</div></div>
+    <div class="metric-card"><div class="metric-label">Total orders</div><div class="metric-value">${STATE.clients.reduce((s,c)=>s+c.orders,0)}</div><div class="metric-sub">Lifetime</div></div>
+    <div class="metric-card"><div class="metric-label">Total revenue</div><div class="metric-value" style="font-size:17px">${fmt(totalValue)}</div><div class="metric-sub up">Lifetime value</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><h3>Client accounts</h3></div>
+    <div class="search-bar"><i class="ti ti-search" style="color:var(--color-text-secondary);font-size:15px" aria-hidden="true"></i><input type="text" placeholder="Search client or city…" oninput="STATE.searchQuery=this.value;render()" value="${STATE.searchQuery}"></div>
+    <table><thead><tr><th>Company</th><th>Contact</th><th>City</th><th style="text-align:center">Orders</th><th style="text-align:right">Lifetime value</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>
+  </div>`;
+}
+
+render();
+</script>
